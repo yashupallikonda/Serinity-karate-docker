@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+
+  banking-ui:
+    build: ./banking-ui
+    container_name: banking-ui
+    ports:
+      - "8080:80"
+
+  lambda-mock:
+    build: ./lambda-mock
+    container_name: lambda-mock
+    ports:
+      - "3000:3000"
+
+  selenium-hub:
+    image: selenium/hub:4.21.0
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+
+  chrome-node:
+    image: selenium/node-chrome:4.21.0
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+
+  ui-tests:
+    build: ./ui-tests
+    depends_on:
+      - banking-ui
+      - selenium-hub
+    container_name: ui-tests
+
+  api-tests:
+    build: ./api-tests
+    depends_on:
+      - lambda-mock
+    container_name: api-tests
